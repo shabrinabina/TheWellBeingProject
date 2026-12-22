@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard deskriptif Psychological Well-Being mahasiswa baru Universitas Padjadjaran." />
+  <title>Psychological Well-Being — PWB Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <style>
+    .insights-block { margin-top: 48px; }
+    .insights-block .section-description { color: #82727a; line-height: 1.7; max-width: 680px; margin-top: 8px; }
+    .insight-intro, .dimension-story, .factors-section, .final-insight, .interpretation-note {
+      background: #fffaf7; border: 1px solid #f0dfe5; border-radius: 18px;
+      padding: 25px; margin-bottom: 22px;
+    }
+    .insight-intro p, .dimension-story p, .final-insight p, .interpretation-note p {
+      color: #71636a; font-size: 14px; line-height: 1.85; margin: 12px 0;
+    }
+    .dimension-insights { margin-top: 30px; }
+    .dimension-story { margin-top: 18px; }
+    .dimension-story-header { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
+    .dimension-story-header h4 { color: #624b57; font-size: 17px; margin: 0; }
+    .dimension-number { width: 40px; height: 40px; border-radius: 12px; background: #f6e4eb;
+      color: #a66d85; display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+    .dimension-subtitle { color: #a18c96; font-size: 12px; display: block; margin-top: 4px; }
+    .dimension-score { margin-left: auto; color: #a66d85; font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .insight-label { display: inline-block; padding: 6px 11px; border-radius: 20px;
+      font-size: 11px; font-weight: 600; margin-bottom: 12px; }
+    .insight-label.highest { color: #557d69; background: #e6f1e9; }
+    .insight-label.lowest { color: #a36c77; background: #f8e6e9; }
+    .dimension-reflection { background: #fdf1f4; border-left: 3px solid #dba9bb;
+      border-radius: 0 12px 12px 0; padding: 15px 18px; margin-top: 18px; }
+    .dimension-reflection strong { color: #845b6d; font-size: 13px; }
+    .dimension-reflection p { margin-bottom: 4px; }
+    .factors-section { margin-top: 30px; }
+    .factor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+    .factor-card { background: #fff5f7; border: 1px solid #f0e1e6; padding: 18px; border-radius: 14px; }
+    .factor-card h4 { color: #79596a; font-size: 14px; margin: 0 0 9px; }
+    .factor-card p { color: #81727a; font-size: 13px; line-height: 1.75; margin: 0 0 12px; }
+    .factor-card span { color: #a77b8d; font-size: 11px; line-height: 1.6; display: block; }
+    .final-insight { background: #f8eaf0; border-color: #efd6e0; padding: 30px; }
+    .final-insight h3 { color: #755265; font-size: 25px; margin: 10px 0 18px; }
+    .final-insight .eyebrow { color: #a4778b; font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+    .final-quote { border-top: 1px solid #e8ccd8; padding-top: 18px; margin-top: 22px !important;
+      color: #966d80 !important; font-family: Georgia, serif; font-style: italic; }
+    .interpretation-note { background: #fffdf9; border-style: dashed; border-color: #e5cbd5; padding: 19px 22px; }
+    .interpretation-note strong { color: #886c79; font-size: 13px; }
+    .interpretation-note p { font-size: 12px; margin-bottom: 0; }
+    @media (max-width: 640px) {
+      .factor-grid { grid-template-columns: 1fr; }
+      .dimension-story-header { flex-wrap: wrap; }
+      .dimension-score { margin-left: 55px; }
+      .insight-intro, .dimension-story, .factors-section, .final-insight { padding: 19px; }
+      .final-insight h3 { font-size: 21px; }
+    }
+  </style>
+
+</head>
+<body>
+  <div class="paper-grain"></div>
+  <header class="hero">
+    <div class="hero-top">
+      <span class="tiny-label">PSYCHOLOGICAL WELL BEING DASHBOARD</span>
+      <span class="issue">Statelier · A Statistical Consulting Team</span>
+    </div>
+    <div class="hero-content">
+      <div>
+        <p class="eyebrow"></p>
+        <h1>The Well-Being<br><em>Dashboard</em><span class="flower">✿</span></h1>
+        <p class="hero-subtitle">Gambaran Psychological Well-Being pada Mahasiswa Baru Universitas Padjadjaran yang Merantau dan Tinggal Sendiri di Kost.</p>
+        <div class="hero-note">a closer look at well-being ♡</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="plant"><span></span><span></span><span></span><i></i></div>
+        <div class="art-caption">grow at<br>your own pace</div>
+        <div class="tape"></div>
+      </div>
+    </div>
+    </header>
+
+    <nav class="nav-pills">
+      <a href="#overview">Overview</a>
+      <a href="#profile">Who Are They?</a>
+      <a href="#wellbeing">Well-Being</a>
+      <a href="#dimensions">Six Dimensions</a>
+      <a href="#insights">Research Insights</a>
+      <a href="#responses">Responses</a>
+      <a href="#methodology">About & Data</a>
+    </nav>
+
+  <main>
+    <section class="intro-row" id="overview">
+      <div>
+        <p class="section-kicker">01 / THE BIG PICTURE</p>
+        <h2>A small snapshot<br>of a growing journey.</h2>
+      </div>
+      <p class="intro-copy">Dashboard interaktif berikut menyajikan ringkasan deskriptif karakteristik responden dan gambaran Psychological Well-Being melalui skor keseluruhan, enam dimensi, serta distribusi jawaban pada setiap butir pernyataan.</p>
+    </section>
+
+    <section class="filter-panel paper-card">
+      <div class="filter-heading"><div><span class="sticker">✂</span><h3>Explore the data</h3></div><button id="resetFilters" class="text-button">Reset filter ↺</button></div>
+      <div class="filters">
+        <label>Fakultas<select id="facultyFilter"><option value="">Semua fakultas</option></select></label>
+        <label>Jenis kelamin<select id="genderFilter"><option value="">Semua</option></select></label>
+        <label>Usia<select id="ageFilter"><option value="">Semua usia</option></select></label>
+        <label class="search-label">Cari asal daerah<input id="originSearch" type="search" placeholder="Contoh: Medan..." /></label>
+      </div>
+      <p class="filter-hint">Gunakan filter untuk melihat ringkasan dan visualisasi berdasarkan kelompok responden.</p>
+    </section>
+
+    <section class="stats-grid" aria-label="Ringkasan data">
+      <article class="stat-card stat-pink"><span class="stat-icon">♡</span><p>Jumlah responden</p><strong id="statN">—</strong><small>responden terpilih</small></article>
+      <article class="stat-card stat-blue"><span class="stat-icon">✿</span><p>Rata-rata PWB</p><strong id="statMean">—</strong><small>skala rata-rata 1–4</small></article>
+      <article class="stat-card stat-cream"><span class="stat-icon">✎</span><p>Rata-rata usia</p><strong id="statAge">—</strong><small>tahun</small></article>
+      <article class="stat-card stat-lilac"><span class="stat-icon">⌂</span><p>Asal daerah</p><strong id="statOrigins">—</strong><small>daerah berbeda terwakili</small></article>
+    </section>
+
+    <section class="section-block" id="profile">
+      <div class="section-heading"><div><p class="section-kicker">02 / RESPONDENT PROFILE</p><h2>Who are they?</h2></div><span class="handwritten">every story is different</span></div>
+      <div class="chart-grid profile-grid">
+        <article class="paper-card chart-card"><div class="card-title"><h3>Jenis kelamin</h3><span class="mini-tag">composition</span></div><div class="chart-wrap doughnut-wrap"><canvas id="genderChart"></canvas></div><div id="genderLegend" class="legend-list"></div></article>
+        <article class="paper-card chart-card"><div class="card-title"><h3>Usia responden</h3><span class="mini-tag">distribution</span></div><div class="chart-wrap"><canvas id="ageChart"></canvas></div></article>
+        <article class="paper-card chart-card wide-card"><div class="card-title"><h3>Fakultas asal</h3><span class="mini-tag">respondent count</span></div><div class="chart-wrap tall"><canvas id="facultyChart"></canvas></div></article>
+        <article class="paper-card chart-card"><div class="card-title"><h3>Asal daerah</h3><span class="mini-tag">all origin areas</span></div><div class="chart-wrap tall"><canvas id="originChart"></canvas></div></article>
+      </div>
+    </section>
+
+    <section class="section-block" id="wellbeing">
+      <div class="section-heading"><div><p class="section-kicker">03 / OVERALL WELL-BEING</p><h2>How are they doing?</h2></div><span class="handwritten">one step at a time ♡</span></div>
+      <div class="wellbeing-layout">
+        <article class="paper-card score-card">
+          <span class="score-label">MEAN TOTAL PWB</span>
+          <div class="big-score" id="bigMean">—</div>
+          <p>Rata-rata skor Psychological Well-Being responden terpilih pada skala 1–4.</p>
+          <div class="score-rule"><span id="scoreMarker"></span></div>
+          <div class="scale-labels"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+          <div class="score-footnote">Skor ditampilkan secara deskriptif, tanpa pengelompokan kategori.</div>
+        </article>
+        <article class="paper-card chart-card overall-chart"><div class="card-title"><h3>Distribusi skor rata-rata PWB</h3><span class="mini-tag">respondent-level</span></div><div class="chart-wrap"><canvas id="overallChart"></canvas></div><p class="chart-note">Setiap batang menunjukkan jumlah responden pada rentang skor rata-rata.</p></article>
+      </div>
+    </section>
+
+    <section class="section-block" id="dimensions">
+      <div class="section-heading"><div><p class="section-kicker">04 / THE SIX DIMENSIONS</p><h2>Six ways to grow.</h2></div><span class="handwritten">a closer look</span></div>
+      <p class="section-description">Perbandingan rata-rata skor pada enam dimensi Psychological Well-Being. Seluruh skor ditampilkan pada skala 1–4.</p>
+      <article class="paper-card chart-card dimension-card"><div class="chart-wrap dimension-wrap"><canvas id="dimensionChart"></canvas></div></article>
+      <div id="dimensionNotes" class="dimension-notes"></div>
+      <article class="paper-card table-card">
+        <div class="table-heading"><div><h3>Descriptive statistics by dimension</h3><p>Ringkasan mean, median, standar deviasi, serta rentang skor setiap dimensi.</p></div></div>
+        <div class="table-scroll"><table><thead><tr><th>Dimensi</th><th>Mean</th><th>Median</th><th>SD</th><th>Minimum</th><th>Maksimum</th></tr></thead><tbody id="dimensionTableBody"></tbody></table></div>
+      </article>
+      <article class="paper-card table-card">
+        <div class="table-heading"><div><h3>Exploration by faculty</h3><p>Rata-rata enam dimensi menurut fakultas; jumlah responden tiap fakultas perlu diperhatikan saat membaca perbandingan.</p></div></div>
+        <div class="table-scroll"><table><thead><tr><th>Fakultas</th><th>N</th><th>Self-Acceptance</th><th>Positive Relations</th><th>Autonomy</th><th>Environmental Mastery</th><th>Purpose in Life</th><th>Personal Growth</th></tr></thead><tbody id="facultyDimensionTableBody"></tbody></table></div>
+        <p class="chart-note">Analisis ini bersifat eksploratif dan deskriptif. Nilai pada fakultas dengan jumlah responden kecil tidak sebaiknya dibandingkan secara berlebihan.</p>
+      </article>
+    </section>
+
+    <!-- RESEARCH INSIGHTS: kept separate from methodology -->
+<section class="section-block insights-block" id="insights">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">05 / RESEARCH INSIGHTS</p>
+          <h2>Understanding the Findings</h2>
+          <p class="section-description">
+            Mengenal lebih dekat gambaran kesejahteraan psikologis
+            mahasiswa baru yang merantau dan tinggal sendiri di kos.
+          </p>
+        </div>
+      </div>
+
+      <!-- OVERALL STORY -->
+      <div class="insight-intro">
+        <div class="card-title">
+          <h3>The Bigger Picture</h3>
+          <span class="mini-tag">Overall Insight</span>
+        </div>
+
+        <p>
+          Hasil penelitian memberikan gambaran mengenai bagaimana
+          mahasiswa baru Universitas Padjadjaran yang merantau dan
+          tinggal sendiri di kos menjalani kehidupan psikologisnya.
+          Pengalaman merantau bukan hanya membuat mahasiswa belajar
+          hidup jauh dari keluarga, tetapi juga menghadapi berbagai
+          proses penyesuaian, mulai dari membangun hubungan sosial,
+          mengelola kehidupan sehari-hari, hingga mengenali diri sendiri.
+        </p>
+
+        <p>
+          Secara keseluruhan, rata-rata skor Psychological Well-Being
+          responden adalah <strong>2,90 dari skala 4</strong>.
+          Untuk memahami gambaran tersebut secara lebih mendalam,
+          kesejahteraan psikologis dilihat melalui enam dimensi
+          yang menggambarkan aspek kehidupan individu yang berbeda.
+        </p>
+      </div>
+
+      <!-- SIX DIMENSIONS -->
+      <div class="dimension-insights">
+        <div class="card-title">
+          <h3>Six Dimensions, Six Stories</h3>
+          <span class="mini-tag">Exploring Each Dimension</span>
+        </div>
+
+        <p class="chart-note">
+          Setiap dimensi memiliki cerita tersendiri tentang bagaimana
+          mahasiswa mengenali dirinya, berhubungan dengan orang lain,
+          dan menjalani kehidupan sebagai mahasiswa perantau.
+        </p>
+
+        <!-- 1. PERSONAL GROWTH -->
+        <article class="dimension-story">
+          <div class="dimension-story-header">
+            <span class="dimension-number">01</span>
+            <div>
+              <h4>Personal Growth</h4>
+              <span class="dimension-subtitle">Bertumbuh dan Mengembangkan Diri</span>
+            </div>
+            <span class="dimension-score">3,48 / 4</span>
+          </div>
+
+          <span class="insight-label highest">Aspek Paling Menonjol</span>
+
+          <p>
+            Personal Growth menggambarkan keinginan seseorang untuk
+            terus belajar, mencoba pengalaman baru, dan mengembangkan
+            kemampuan dirinya.
+          </p>
+
+          <p>
+            Hasil penelitian menunjukkan bahwa aspek pengembangan diri
+            merupakan dimensi yang paling menonjol dalam gambaran
+            kesejahteraan psikologis responden. Hal ini dapat
+            menggambarkan bahwa mahasiswa melihat pengalaman merantau
+            sebagai bagian dari proses untuk menjadi pribadi yang
+            lebih mandiri dan berkembang.
+          </p>
+
+          <p>
+            Misalnya, mahasiswa mulai belajar mengurus kebutuhan
+            sendiri, menghadapi permasalahan tanpa selalu bergantung
+            pada keluarga, serta mencoba berbagai pengalaman baru
+            selama menjalani perkuliahan.
+          </p>
+
+          <div class="dimension-reflection">
+            <strong>Mengapa hal ini penting?</strong>
+            <p>
+              Kemauan untuk terus berkembang dapat membantu mahasiswa
+              memandang tantangan sebagai kesempatan untuk belajar.
+              Pengalaman yang sebelumnya terasa sulit pun dapat menjadi
+              bagian dari proses pendewasaan diri.
+            </p>
+          </div>
+        </article>
+
+        <!-- 2. POSITIVE RELATIONS -->
+        <article class="dimension-story">
+          <div class="dimension-story-header">
+            <span class="dimension-number">02</span>
+            <div>
+              <h4>Positive Relations with Others</h4>
+              <span class="dimension-subtitle">Membangun Hubungan Positif</span>
+            </div>
+            <span class="dimension-score">2,91 / 4</span>
+          </div>
+
+          <p>
+            Dimensi ini berkaitan dengan kemampuan seseorang untuk
+            membangun hubungan yang hangat, saling percaya, dan
+            memberikan perhatian kepada orang lain.
+          </p>
+
+          <p>
+            Bagi mahasiswa perantau, membangun hubungan sosial menjadi
+            salah satu bagian penting dalam menjalani kehidupan di
+            lingkungan baru. Teman kuliah, teman kos, maupun orang-orang
+            di sekitar dapat menjadi tempat untuk berbagi cerita,
+            bertukar pengalaman, dan memperoleh dukungan ketika
+            menghadapi kesulitan.
+          </p>
+
+          <div class="dimension-reflection">
+            <strong>Mengapa hal ini penting?</strong>
+            <p>
+              Hubungan sosial yang positif dapat membantu mahasiswa
+              merasa memiliki lingkungan yang mendukung. Ketika jauh
+              dari keluarga, keberadaan orang-orang yang dapat dipercaya
+              dapat memberikan rasa nyaman dan mengurangi perasaan
+              menghadapi semuanya sendirian.
+            </p>
+            <p>
+              Namun, memiliki banyak teman tidak selalu berarti
+              seseorang mempunyai hubungan yang dekat dan suportif.
+            </p>
+          </div>
+        </article>
+
+        <!-- 3. PURPOSE IN LIFE -->
+        <article class="dimension-story">
+          <div class="dimension-story-header">
+            <span class="dimension-number">03</span>
+            <div>
+              <h4>Purpose in Life</h4>
+              <span class="dimension-subtitle">Menemukan Arah dan Tujuan Hidup</span>
+            </div>
+            <span class="dimension-score">2,85 / 4</span>
+          </div>
+
+          <p>
+            Purpose in Life menggambarkan sejauh mana seseorang
+            memiliki tujuan, arah, dan makna dalam menjalani
+            kehidupannya.
+          </p>
+
+          <p>
+            Dalam kehidupan mahasiswa, dimensi ini dapat tercermin
+            melalui kejelasan tujuan selama menjalani perkuliahan,
+            cita-cita yang ingin dicapai, serta alasan yang membuat
+            seseorang tetap bersemangat dalam menghadapi berbagai
+            tantangan.
+          </p>
+
+          <p>
+            Mahasiswa yang memiliki tujuan dapat menjadikan pendidikan
+            dan pengalaman merantau sebagai bagian dari perjalanan
+            untuk mencapai sesuatu yang dianggap bermakna.
+          </p>
+
+          <div class="dimension-reflection">
+            <strong>Mengapa hal ini penting?</strong>
+            <p>
+              Memiliki arah dan tujuan dapat membantu mahasiswa
+              mempertahankan motivasi ketika menghadapi tugas,
+              kesulitan akademik, maupun perubahan dalam kehidupan
+              sehari-hari. Sebaliknya, ketika seseorang belum
+              menemukan arah yang jelas, ia mungkin merasa bingung
+              mengenai hal yang ingin dicapai.
+            </p>
+          </div>
+        </article>
+
+        <!-- 4. ENVIRONMENTAL MASTERY -->
+        <article class="dimension-story">
+          <div class="dimension-story-header">
+            <span class="dimension-number">04</span>
+            <div>
+              <h4>Environmental Mastery</h4>
+              <span class="dimension-subtitle">Mengelola dan Menyesuaikan Diri</span>
+            </div>
+            <span class="dimension-score">2,77 / 4</span>
+          </div>
+
+          <p>
+            Environmental Mastery berkaitan dengan kemampuan seseorang
+            dalam mengelola kehidupan sehari-hari dan menyesuaikan diri
+            dengan lingkungan tempat ia berada.
+          </p>
+
+          <p>
+            Bagi mahasiswa yang tinggal sendiri di kos, kemampuan ini
+            dapat terlihat dari bagaimana mereka mengatur waktu,
+            mengelola keuangan bulanan, menjaga kebersihan tempat
+            tinggal, memenuhi kebutuhan sehari-hari, hingga membagi
+            waktu antara kuliah dan istirahat.
+          </p>
+
+          <p>
+            Berbagai tanggung jawab tersebut mungkin menjadi pengalaman
+            baru, terutama bagi mahasiswa yang sebelumnya terbiasa
+            mendapatkan bantuan dari keluarga.
+          </p>
+
+          <div class="dimension-reflection">
+            <strong>Mengapa hal ini penting?</strong>
+            <p>
+              Kemampuan mengelola lingkungan dapat membantu mahasiswa
+              menjalani kehidupan dengan lebih teratur. Sebaliknya,
+              kesulitan mengatur waktu, keuangan, atau tanggung jawab
+              sehari-hari dapat menambah beban ketika menjalani
+              kehidupan perantauan.
+            </p>
+            <p>
+              Proses penyesuaian ini membutuhkan waktu dan dapat
+              berbeda pada setiap individu.
+            </p>
+          </div>
+        </article>
+
+        <!-- 5. AUTONOMY -->
+        <article class="dimension-story">
+          <div class="dimension-story-header">
+            <span class="dimension-number">05</span>
+            <div>
+              <h4>Autonomy</h4>
+              <span class="dimension-subtitle">Mandiri dalam Menentukan Pilihan</span>
+            </div>
+            <span class="dimension-score">2,71 / 4</span>
+          </div>
+
+          <p>
+            Autonomy menggambarkan kemampuan seseorang untuk berpikir
+            secara mandiri, menentukan pilihan, dan bertanggung jawab
+            atas keputusan yang diambil.
+          </p>
+
+          <p>
+            Kehidupan sebagai mahasiswa perantau membuat seseorang
+            mulai menghadapi berbagai keputusan secara mandiri.
+            Misalnya, menentukan prioritas kegiatan, mengatur
+            pengeluaran, memilih lingkungan pertemanan, hingga
+            memutuskan cara menyelesaikan permasalahan.
+          </p>
+
+          <p>
+            Dimensi ini juga berkaitan dengan kemampuan seseorang
+            untuk mempertimbangkan pendapat orang lain tanpa harus
+            selalu mengikuti tekanan dari lingkungan sekitarnya.
+          </p>
+
+          <div class="dimension-reflection">
+            <strong>Mengapa hal ini penting?</strong>
+            <p>
+              Kemandirian membantu mahasiswa lebih percaya diri dalam
+              menjalani kehidupan dan bertanggung jawab atas pilihannya.
+              Namun, mandiri bukan berarti harus melakukan semuanya
+              sendiri. Meminta saran maupun bantuan ketika diperlukan
+              tetap merupakan bagian dari pengambilan keputusan yang baik.
+            </p>
+          </div>
+        </article>
+
+        <!-- 6. SELF ACCEPTANCE -->
+        <article class="dimension-story">
+          <div class="dimension-story-header">
+            <span class="dimension-number">06</span>
+            <div>
+              <h4>Self-Acceptance</h4>
+              <span class="dimension-subtitle">Menerima dan Menghargai Diri Sendiri</span>
+            </div>
+            <span class="dimension-score">2,70 / 4</span>
+          </div>
+
+          <span class="insight-label lowest">Aspek Relatif Kurang Menonjol</span>
+
+          <p>
+            Self-Acceptance berkaitan dengan kemampuan seseorang
+            untuk menerima dirinya sendiri, termasuk kelebihan,
+            kekurangan, dan pengalaman hidup yang telah dilalui.
+          </p>
+
+          <p>
+            Bagi mahasiswa baru yang merantau, memasuki lingkungan
+            perkuliahan yang baru dapat menghadirkan berbagai pengalaman.
+            Mereka mungkin bertemu dengan teman-teman yang memiliki
+            kemampuan, pencapaian, atau latar belakang berbeda.
+            Dalam situasi tertentu, hal ini dapat membuat seseorang
+            membandingkan dirinya dengan orang lain atau merasa
+            belum cukup baik.
+          </p>
+
+          <p>
+            Selain itu, mahasiswa juga sedang menjalani proses
+            mengenali dirinya sendiri, termasuk memahami hal-hal
+            yang menjadi kekuatan maupun keterbatasannya.
+          </p>
+
+          <div class="dimension-reflection">
+            <strong>Mengapa hal ini penting?</strong>
+            <p>
+              Penerimaan diri membantu seseorang untuk tidak terus-menerus
+              menyalahkan dirinya ketika mengalami kegagalan atau
+              menghadapi kekurangan. Dengan menerima dirinya,
+              mahasiswa dapat lebih menghargai proses yang sedang
+              dijalani tanpa harus selalu membandingkan pencapaiannya
+              dengan orang lain.
+            </p>
+            <p>
+              Berkembang bukan berarti harus selalu sempurna.
+              Mengenali dan menerima diri sendiri juga merupakan
+              bagian penting dari proses tersebut.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- POSSIBLE RELATED FACTORS -->
+      <div class="factors-section">
+        <div class="card-title">
+          <h3>What Might Shape Well-Being?</h3>
+          <span class="mini-tag">A Closer Look</span>
+        </div>
+
+        <p class="chart-note">
+          Kesejahteraan psikologis tidak terbentuk dari satu hal saja.
+          Ada berbagai pengalaman dan kondisi kehidupan yang secara
+          konseptual dapat berkaitan dengan bagaimana seseorang
+          memandang dirinya dan menjalani kehidupan sehari-hari.
+        </p>
+
+        <div class="factor-grid">
+          <div class="factor-card">
+            <h4>Family & Social Support</h4>
+            <p>
+              Dukungan keluarga dan teman dapat memberikan rasa aman,
+              tempat berbagi cerita, serta bantuan ketika menghadapi
+              kesulitan.
+            </p>
+            <span>Related to: Positive Relations & Self-Acceptance</span>
+          </div>
+
+          <div class="factor-card">
+            <h4>Daily Responsibilities</h4>
+            <p>
+              Tanggung jawab mengatur keuangan, waktu, tempat tinggal,
+              dan kebutuhan sehari-hari menjadi bagian dari proses
+              belajar hidup mandiri.
+            </p>
+            <span>Related to: Environmental Mastery & Autonomy</span>
+          </div>
+
+          <div class="factor-card">
+            <h4>Academic Experiences</h4>
+            <p>
+              Tuntutan perkuliahan, pengalaman belajar, dan pencapaian
+              akademik dapat menjadi bagian dari pengalaman mahasiswa
+              dalam mengenali kemampuan dirinya.
+            </p>
+            <span>Related to: Personal Growth & Purpose in Life</span>
+          </div>
+
+          <div class="factor-card">
+            <h4>Self-Comparison</h4>
+            <p>
+              Kebiasaan membandingkan diri dengan orang lain dapat
+              memengaruhi cara seseorang memandang kemampuan dan
+              pencapaian dirinya.
+            </p>
+            <span>Related to: Self-Acceptance</span>
+          </div>
+
+          <div class="factor-card">
+            <h4>Personal Goals</h4>
+            <p>
+              Cita-cita, rencana masa depan, dan alasan seseorang
+              menempuh pendidikan dapat memberikan arah dalam
+              menjalani kehidupan perkuliahan.
+            </p>
+            <span>Related to: Purpose in Life</span>
+          </div>
+
+          <div class="factor-card">
+            <h4>New Experiences</h4>
+            <p>
+              Kesempatan mencoba hal baru, menghadapi tantangan,
+              dan mengenal lingkungan berbeda dapat menjadi bagian
+              dari proses pembelajaran dan pendewasaan diri.
+            </p>
+            <span>Related to: Personal Growth & Autonomy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL TAKEAWAY -->
+      <div class="final-insight">
+        <span class="eyebrow">THE BIGGER TAKEAWAY</span>
+        <h3>Growing While Finding Yourself</h3>
+
+        <p>
+          Hasil penelitian memberikan gambaran bahwa kehidupan
+          sebagai mahasiswa perantau bukan hanya tentang kemampuan
+          untuk hidup jauh dari keluarga. Di dalamnya terdapat
+          proses untuk terus berkembang, membangun hubungan baru,
+          menemukan tujuan, mengelola kehidupan sehari-hari,
+          mengambil keputusan, dan belajar menerima diri sendiri.
+        </p>
+
+        <p>
+          Personal Growth yang menjadi aspek paling menonjol
+          menggambarkan pentingnya proses pengembangan diri dalam
+          pengalaman responden. Sementara itu, Self-Acceptance yang
+          relatif kurang menonjol dapat menjadi pengingat bahwa
+          proses mengenali dan menerima diri sendiri juga merupakan
+          bagian yang perlu diperhatikan.
+        </p>
+
+        <p class="final-quote">
+          "Being away from home is not only about learning to live
+          independently, but also about learning to understand
+          and grow into yourself."
+        </p>
+      </div>
+
+      <!-- INTERPRETATION NOTE -->
+      <div class="interpretation-note">
+        <strong>About These Insights</strong>
+        <p>
+          Penjelasan di atas merupakan interpretasi deskriptif
+          berdasarkan gambaran hasil penelitian dan konsep
+          Psychological Well-Being. Faktor-faktor yang disebutkan
+          merupakan kemungkinan hal yang berkaitan dengan pengalaman
+          mahasiswa, bukan faktor penyebab yang telah dibuktikan
+          melalui penelitian ini. Hasil juga tidak dimaksudkan
+          untuk mendiagnosis kondisi psikologis individu.
+        </p>
+        <p>
+          Interpretasi per dimensi perlu disesuaikan dengan kunci
+          penskoran dan pemetaan butir instrumen yang telah
+          diverifikasi. Perbedaan rata-rata menunjukkan variasi
+          kecenderungan jawaban pada dimensi yang diukur, bukan
+          penjelasan sebab-akibat.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-block" id="responses">
+      <div class="section-heading"><div><p class="section-kicker">06 / ITEM EXPLORATION</p><h2>Exploring the responses.</h2></div><span class="handwritten">little details matter</span></div>
+      <article class="paper-card chart-card">
+        <div class="card-title"><h3>Distribusi jawaban setiap butir</h3><span class="mini-tag">PWB 01–18</span></div>
+        <p class="chart-note top-note">Grafik menunjukkan jumlah jawaban pada skala 1 sampai 4 untuk setiap butir.</p>
+        <div class="chart-wrap item-chart-wrap"><canvas id="itemChart"></canvas></div>
+        <div class="response-legend"><span><i class="dot dot-one"></i>Skor 1</span><span><i class="dot dot-two"></i>Skor 2</span><span><i class="dot dot-three"></i>Skor 3</span><span><i class="dot dot-four"></i>Skor 4</span></div>
+      </article>
+      <article class="paper-card table-card">
+        <div class="table-heading"><div><h3>Item descriptives</h3><p>Ringkasan statistik setiap butir berdasarkan responden terpilih.</p></div><button id="downloadItems" class="download-button">Unduh ringkasan ↓</button></div>
+        <div class="table-scroll"><table><thead><tr><th>Butir</th><th>N</th><th>Mean</th><th>Median</th><th>SD</th><th>Min</th><th>Max</th></tr></thead><tbody id="itemTableBody"></tbody></table></div>
+      </article>
+      <article class="paper-card table-card data-table-card">
+        <div class="table-heading"><div><h3>Respondent data</h3><p>Data responden sesuai filter yang sedang aktif.</p></div><button id="downloadData" class="download-button">Unduh data terpilih ↓</button></div>
+        <div class="table-scroll"><table><thead><tr><th>ID</th><th>Fakultas</th><th>Usia</th><th>Jenis kelamin</th><th>Asal daerah</th><th>Mean PWB</th></tr></thead><tbody id="respondentTableBody"></tbody></table></div>
+      </article>
+    </section>
+
+    <!-- ABOUT THE DASHBOARD / METHODOLOGY -->
+    <section class="section-block" id="methodology">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">07 / ABOUT THIS DASHBOARD</p>
+          <h2>Behind the numbers.</h2>
+        </div>
+        <span class="handwritten">a note for the reader</span>
+      </div>
+
+      <div class="chart-grid">
+        <article class="paper-card chart-card">
+          <div class="card-title">
+            <h3>About this research</h3>
+            <span class="mini-tag">Research overview</span>
+          </div>
+          <p class="chart-note">
+            Dashboard ini menyajikan gambaran deskriptif Psychological
+            Well-Being mahasiswa baru Universitas Padjadjaran yang
+            merantau dan tinggal sendiri di kos. Hasil ditampilkan
+            melalui karakteristik responden, skor keseluruhan,
+            enam dimensi Psychological Well-Being, serta distribusi
+            jawaban pada setiap butir pernyataan.
+          </p>
+        </article>
+
+        <article class="paper-card chart-card">
+          <div class="card-title">
+            <h3>Reading the scores</h3>
+            <span class="mini-tag">Scoring note</span>
+          </div>
+          <p class="chart-note">
+            Skor rata-rata ditampilkan pada rentang 1–4. Skor keseluruhan
+            dan skor setiap dimensi digunakan untuk menggambarkan
+            kecenderungan jawaban responden, bukan untuk mendiagnosis
+            kondisi psikologis individu.
+          </p>
+          <p class="chart-note">
+            Data olahan yang digunakan pada dashboard sudah memuat skor dimensi dan skor keseluruhan.
+            Pastikan kembali kesesuaian reverse scoring serta pemetaan butir dengan pedoman instrumen
+            sebelum hasil dipublikasikan atau digunakan untuk keputusan individual.
+          </p>
+          <p class="chart-note">
+            Penelitian ini berfokus pada analisis deskriptif sehingga
+            hasil disajikan dalam bentuk skor dan distribusi jawaban,
+            tanpa menetapkan kategori rendah, sedang, atau tinggi
+            yang belum memiliki dasar kategorisasi terverifikasi.
+          </p>
+        </article>
+      </div>
+
+      <article class="paper-card table-card">
+        <div class="table-heading">
+          <div>
+            <h3>Data & supporting files</h3>
+            <p>Unduh dataset olahan dan ringkasan statistik untuk kebutuhan dokumentasi konsultasi.</p>
+          </div>
+        </div>
+        <div class="download-actions">
+          <button id="downloadAllData" class="download-button">Unduh dataset olahan ↓</button>
+          <button id="downloadAllItems" class="download-button">Unduh ringkasan item ↓</button>
+        </div>
+        <p class="chart-note">
+          Dataset pada dashboard memuat 100 baris responden dengan ID anonim.
+          Sebelum dibagikan kepada klien, pastikan data telah dianonimkan
+          dan jumlah barisnya telah direkonsiliasi dengan dataset sumber.
+        </p>
+      </article>
+    </section>
+
+    <section class="closing-note">
+      <span class="closing-flower">✿</span>
+      <p class="closing-script">There is no single way to bloom.</p>
+      <p>Setiap individu memiliki perjalanan dan pengalaman yang berbeda. Semoga ruang kecil ini membantu kita melihatnya dengan lebih dekat.</p>
+    </section>
+  </main>
+
+  <footer><span>THE WELL-BEING JOURNAL</span><span>Psychological Well-Being · Universitas Padjadjaran</span><span>Statistical Consultation · Made with ♡</span></footer>
+  <div id="loadMessage" class="load-message">Sedang memuat data…</div>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
